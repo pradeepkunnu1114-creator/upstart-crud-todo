@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App - Full Stack CRUD Demo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 25px;
+        }
+
+        .todo-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .todo-form input,
+        .todo-form select,
+        .todo-form button {
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .todo-form input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .todo-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .todo-form button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .todo-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .todo-form select {
+            background: #f7fafc;
+            cursor: pointer;
+        }
+
+        .todos-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #cbd5e0;
+            transition: all 0.2s;
+        }
+
+        .todo-item.completed {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .todo-item.priority-high {
+            border-left-color: #f56565;
+        }
+
+        .todo-item.priority-medium {
+            border-left-color: #ed8936;
+        }
+
+        .todo-item.priority-low {
+            border-left-color: #4299e1;
+        }
+
+        .todo-item.high-priority {
+            border-left-color: #f56565;
+        }
+
+        .todo-item.medium-priority {
+            border-left-color: #ed8936;
+        }
+
+        .todo-item.low-priority {
+            border-left-color: #4299e1;
+        }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+            color: #718096;
+        }
+
+        .todo-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .todo-content {
+            flex: 1;
+        }
+
+        .todo-title {
+            font-weight: 500;
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #2d3748;
+        }
+
+        .todo-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .priority-badge {
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-badge.high {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .priority-badge.medium {
+            background: #feebc8;
+            color: #c05623;
+        }
+
+        .priority-badge.low {
+            background: #bee6f2;
+            color: #2c5282;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #e2e8f0;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: #f56565;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #276749;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .todo-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Todo App</h1>
+        <p class="subtitle">A full-stack CRUD application with API validation</p>
+
+        <div id="error-message" class="error" style="display: none;"></div>
+        <div id="success-message" class="success" style="display: none;"></div>
+
+        <form id="todo-form" class="todo-form">
+            <input type="text" id="title" placeholder="What needs to be done?" required minlength="1" maxlength="200">
+            <input type="text" id="description" placeholder="Description (optional)" maxlength="2000">
+            <select id="priority">
+                <option value="3">Medium</option>
+                <option value="2">Below High</option>
+                <option value="4">High</option>
+                <option value="1">Low</option>
+                <option value="5">Urgent</option>
+            </select>
+            <button type="submit">Add Todo</button>
+        </form>
+
+        <div id="todos-container" class="todos-container">
+            <div class="loading">Loading todos...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        // Show message
+        function showMessage(message, type) {
+            const element = document.getElementById(type === 'error' ? 'error-message' : 'success-message');
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        // Fetch todos from API
+        async function fetchTodos() {
+            try {
+                const response = await fetch(`${API_URL}/todos`);
+                if (!response.ok) throw new Error('Failed to fetch todos');
+                const todos = await response.json();
+                renderTodos(todos);
+            } catch (error) {
+                document.getElementById('todos-container').innerHTML = `
+                    <div class="error">
+                        Cannot connect to API. Please start the backend server first.<br>
+                        Run: <code>python backend.py</code> from the backend directory
+                    </div>
+                `;
+            }
+        }
+
+        // Render todos
+        function renderTodos(todos) {
+            const container = document.getElementById('todos-container');
+            if (todos.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>🎉 No todos yet!</h3>
+                        <p>Add your first todo above to get started.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = todos.map(todo => `
+                <div class="todo-item ${todo.completed ? 'completed' : ''} ${getPriorityBorderClass(todo.priority)}" data-id="${todo.id}">
+                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}
+                           onchange="toggleTodo(${todo.id}, ${!todo.completed})">
+                    <div class="todo-content">
+                        <div class="todo-title">${escapeHtml(todo.title)}</div>
+                        ${todo.description ? `<div class="todo-description">${escapeHtml(todo.description)}</div>` : ''}
+                        <div class="todo-meta">
+                            <span>Priority: <span class="priority-badge ${getPriorityClass(todo.priority)}">${getPriorityText(todo.priority)}</span></span>
+                            <span>Updated: ${formatDate(todo.updated_at)}</span>
+                            <button class="delete-btn" onclick="deleteTodo(${todo.id})">✕</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Get priority CSS class
+        function getPriorityClass(priority) {
+            if (priority >= 4) return 'high';
+            if (priority === 3) return 'medium';
+            return 'low';
+        }
+
+        function getPriorityBorderClass(priority) {
+            if (priority >= 4) return 'priority-high';
+            if (priority === 3) return 'priority-medium';
+            return 'priority-low';
+        }
+
+        // Get priority text
+        function getPriorityText(priority) {
+            const map = {1: 'Low', 2: 'Below High', 3: 'Medium', 4: 'High', 5: 'Urgent'};
+            return map[priority] || 'Medium';
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+
+        // Create new todo
+        async function createTodo(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const priority = parseInt(document.getElementById('priority').value);
+
+            if (!title) {
+                showMessage('Title is required', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/todos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({title, description, completed: false, priority})
+                });
+
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({}));
+                    const message = Array.isArray(error.detail)
+                        ? error.detail.map(item => item.msg).join(', ')
+                        : error.detail;
+                    throw new Error(message || 'Failed to create todo');
+                }
+
+                document.getElementById('todo-form').reset();
+                document.getElementById('title').focus();
+                await fetchTodos();
+                showMessage('Todo added', 'success');
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        }
+
+        // Toggle todo completion
+        async function toggleTodo(id, completed) {
+            try {
+                const response = await fetch(`${API_URL}/todos/${id}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({completed})
+                });
+                if (!response.ok) throw new Error('Failed to update todo');
+                await fetchTodos();
+            } catch (error) {
+                showMessage('Failed to update todo', 'error');
+                await fetchTodos();
+            }
+        }
+
+        // Delete todo
+        async function deleteTodo(id) {
+            try {
+                const response = await fetch(`${API_URL}/todos/${id}`, {method: 'DELETE'});
+                if (!response.ok && response.status !== 204) throw new Error('Failed to delete todo');
+                await fetchTodos();
+            } catch (error) {
+                showMessage('Failed to delete todo', 'error');
+                await fetchTodos();
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('todo-form').addEventListener('submit', createTodo);
+            fetchTodos();
+
+            // Refresh every 30 seconds
+            setInterval(fetchTodos, 30000);
+        });
+    </script>
+</body>
+</html>
