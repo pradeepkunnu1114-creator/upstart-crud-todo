@@ -6,14 +6,18 @@ Uses FastAPI with SQLite database
 
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, field_validator
+import os
 import sqlite3
 from typing import List, Optional
 from datetime import datetime
 from pathlib import Path
 
-# Database setup
-DATABASE_PATH = str(Path(__file__).resolve().parent / "todos.db")
+# Frontend & Database setup
+BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_PATH = BASE_DIR / "index.html"
+DATABASE_PATH = str(BASE_DIR / "todos.db")
 
 def get_database_connection():
     """Create database connection with row factory for dict-like access"""
@@ -144,6 +148,12 @@ app.add_middleware(
 @app.on_event("startup")
 def startup_event():
     init_database()
+
+# Serve Frontend
+@app.get("/", include_in_schema=False)
+def serve_frontend():
+    """Serve the frontend HTML page"""
+    return FileResponse(FRONTEND_PATH)
 
 # API Routes
 
@@ -277,4 +287,5 @@ def delete_all_todos():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
